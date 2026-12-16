@@ -211,6 +211,7 @@ The Play tab: you (seat 0) vs 3 bots on an animated table. It talks to the game 
 - Separate module, global `MJBackup`, built last (`/*BACKUP*/` placeholder after PLAY). Core: `collect()`, `parse(text)`, `write(data, parts)`; UI: `open()`.
 - File format: `{ app:'mahjerk', v:1, exported, data:{ rules, saved, settings, match, bench } }` (`settings`/`match` come from `mj.play`). `parse` also accepts a bare house-rules export.
 - Opened from **House rules → Backup / transfer…** and **Play → Options → Backup / transfer…**. Export: Download file or Copy text. Import: Choose file or Paste text, then tick parts. Saved rule sets merge (same names replaced); the rest replace. A confirmation lists what will be replaced, then the page reloads.
+- Download file: inside the Claude artifact it uses the `downloads` capability (declared on the artifact; `claude.use('downloads')`), elsewhere a blob link. Copy text is the fallback.
 - `window.__mjFrozen` (set just before the reload) stops `app.js` `Store.set` and play.js `saveStore` re-saving old state.
 - Tested in Chromium: rules + saved sets and a match in progress (with moves) move to a fresh profile and resume with no replay error; bad input shows a toast.
 ### Phone layout (play.js computeGeo)

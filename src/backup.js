@@ -93,14 +93,25 @@
     return m;
   }
 
-  function download(text) {
+  // Inside a Claude artifact, files go through its downloads capability;
+  // on GitHub Pages (or any normal page) a plain blob link works.
+  let dlCap = null;
+  const inArtifact = () => !!(root.claude && typeof root.claude.use === 'function');
+  function warmDownloads() { if (inArtifact() && !dlCap) dlCap = root.claude.use('downloads').catch(() => null); }
+  async function download(text) {
+    if (inArtifact()) {
+      const d = await (warmDownloads(), dlCap);
+      if (!d) return 'Download isn\'t available here — use Copy text';
+      try { await d.save({ filename: fileName(), data: text }); return 'Backup saved'; }
+      catch (e) { return e && e.code === 'declined' ? 'Download cancelled' : 'Download blocked here — use Copy text'; }
+    }
     try {
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      return true;
-    } catch (e) { return false; }
+      return 'Backup downloaded';
+    } catch (e) { return 'Download blocked here — use Copy text'; }
   }
 
   async function copy(text, ta) {
@@ -109,6 +120,7 @@
   }
 
   function open() {
+    warmDownloads();
     const text = JSON.stringify(collect(), null, 1);
     const have = summary(collect().data);
     const m = modal(`<h3>Backup / transfer</h3>
@@ -128,7 +140,7 @@
       const b = e.target.closest('[data-b]'); if (!b) return;
       switch (b.dataset.b) {
         case 'close': return close();
-        case 'dl': App().toast(download(text) ? 'Backup downloaded' : 'Download blocked here — use Copy text'); break;
+        case 'dl': App().toast(await download(text)); break;
         case 'copy': App().toast(await copy(text, ta) ? 'Copied — paste it into Import on the other device' : 'Select the text below and copy it'); break;
         case 'file': inp.value = ''; inp.click(); break;
         case 'paste': {
