@@ -1,0 +1,16 @@
+{
+  "name": "Mahjerk",
+  "short_name": "Mahjerk",
+  "description": "Cantonese Mahjong against three bots, with a hand scorer and a house-rules editor.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f3d2a",
+  "theme_color": "#0f3d2a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

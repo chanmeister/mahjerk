@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mahjerk</title>
+<meta name="theme-color" content="#0f3d2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mahjerk">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="claude:search" content="Play Cantonese Mahjong against three bots on an animated table, plus a Mahjong hand scorer and house-rules editor, starting with Cantonese (Hong Kong) faan scoring. Build a winning hand from tiles, set how it was won, and see the faan, the patterns it scored and who pays what. House rules let you toggle and re-value every pattern and special hand such as seven pairs, and change minimum faan, limit and payout tables.">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="app">
+  <div class="row">
+    <h1>麻雀 Mahjerk <small id="rulesetName"></small></h1>
+    <select id="styleSel" aria-label="Mahjong style"></select>
+  </div>
+  <nav class="tabs">
+    <button data-tab="play">Play</button>
+    <button data-tab="bench">Hand scorer</button>
+    <button data-tab="rules">House rules</button>
+    <button data-tab="tests">Engine check</button>
+  </nav>
+</header>
+
+<main>
+<!-- ======================= PLAY (play.js) ======================= -->
+<section data-view="play" class="play" id="play">
+  <div class="pbar" id="pbar"></div>
+  <div class="ptable" id="ptable" aria-label="Mahjong table"></div>
+  <div class="pact" id="pact" aria-live="polite"></div>
+</section>
+
+<!-- ======================= TEST BENCH ======================= -->
+<section data-view="bench" class="hidden">
+  <div class="card">
+    <h2>Hand <span class="muted" id="handCount"></span></h2>
+    <div class="handzone" id="hand"></div>
+    <div style="margin-top:10px" class="chips"><span class="muted">Winning tile:</span><span class="chips" id="winChips"></span></div>
+    <div class="btnrow" style="margin-top:10px">
+      <select id="examples" class="btn sm" style="flex:1;min-width:0"></select>
+      <button class="btn sm danger" id="btnClear">Clear hand</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Add tiles</h2>
+    <div class="seg" id="modeSeg">
+      <button data-mode="concealed">In hand</button><button data-mode="chow">Chow</button><button data-mode="pung">Pung</button>
+      <button data-mode="kong">Kong</button><button data-mode="ckong">Concealed kong</button>
+    </div>
+    <p class="muted" id="modeHint" style="margin:8px 0"></p>
+    <div class="picker" id="picker"></div>
+  </div>
+
+  <div class="card" id="flowerCard">
+    <h2>Flowers <span class="muted">一二三四 and 1 2 3 4</span></h2>
+    <div class="tiles" id="flowers"></div>
+    <div class="tiles" id="flowerPicker" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>How it was won</h2>
+    <div class="seg" id="winTypeSeg"><button data-wt="discard">On a discard</button><button data-wt="self">Self-drawn 自摸</button></div>
+    <div class="grid3" style="margin-top:10px">
+      <label class="f">Your seat
+        <select id="seatWind"><option value="E">East (dealer)</option><option value="S">South</option><option value="W">West</option><option value="N">North</option></select></label>
+      <label class="f">Round wind
+        <select id="roundWind"><option value="E">East</option><option value="S">South</option><option value="W">West</option><option value="N">North</option></select></label>
+      <label class="f" id="discarderWrap">Discarded by <select id="discarder"></select></label>
+    </div>
+    <div class="grid2" style="margin-top:6px">
+      <label class="chk"><input type="checkbox" data-flag="lastTile">Last tile of the wall</label>
+      <label class="chk"><input type="checkbox" data-flag="kongReplacement">Kong replacement tile</label>
+      <label class="chk"><input type="checkbox" data-flag="robbingKong">Robbed a kong</label>
+      <label class="chk"><input type="checkbox" data-flag="heavenly">Heavenly hand 天糊</label>
+      <label class="chk"><input type="checkbox" data-flag="earthly">Earthly hand 地糊</label>
+    </div>
+  </div>
+
+  <div class="card result" id="result"></div>
+</section>
+
+<!-- ======================= HOUSE RULES ======================= -->
+<section data-view="rules" class="hidden">
+  <div class="card">
+    <h2>Rule set</h2>
+    <label class="f">Name<input id="rName" maxlength="60"></label>
+    <div class="btnrow" style="margin-top:10px">
+      <button class="btn primary" id="btnSaveAs">Save rule set</button>
+      <button class="btn" id="btnExport">Export</button>
+      <button class="btn" id="btnImport">Import</button>
+      <button class="btn danger" id="btnReset">Reset to defaults</button>
+    </div>
+    <p class="muted" style="margin-bottom:0">Changes apply straight away and are kept on this device. "Save rule set" keeps a named copy you can switch back to.</p>
+    <div id="savedList" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Scoring</h2>
+    <div class="grid2">
+      <label class="f"><span>Minimum to win (<span class="unit"></span>)</span><input type="number" id="rMin" min="0" max="20"></label>
+      <label class="f"><span>Limit (<span class="unit"></span>)</span><input type="number" id="rLimit" min="1" max="99"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="rCap">Cap every hand at the limit</label>
+    <label class="chk"><input type="checkbox" id="rBonus">Play with flowers (8 tiles: 一二三四 and 1 2 3 4)</label>
+    <label class="chk"><input type="checkbox" id="rQuad">Seven pairs may use four of a kind as two pairs</label>
+  </div>
+
+  <div class="card">
+    <h2>Payouts</h2>
+    <div class="grid2" style="align-items:end;margin-bottom:12px">
+      <div class="f fld"><span>Amounts in</span>
+        <div class="seg" id="pUnits"><button data-pu="chips">Chips</button><button data-pu="money">Money</button></div></div>
+      <label class="f" id="pSymWrap"><span>Currency symbol</span><input id="pSym" maxlength="4" placeholder="$"></label>
+    </div>
+    <div class="seg" id="pKind"><button data-pk="formula">Formula</button><button data-pk="table">Custom table</button></div>
+    <p class="muted" id="pKindHint" style="margin:8px 0 0"></p>
+
+    <div id="formulaBox">
+      <div class="grid2" style="margin-top:10px">
+        <label class="f"><span>Scale</span><select id="pMode"></select></label>
+        <label class="f"><span>Base unit in <span class="amtUnit"></span> (value at 0 <span class="unit"></span>)</span><input type="number" step="any" id="pBase"></label>
+      </div>
+      <label class="f" style="margin-top:10px"><span>Who pays</span><select id="pPreset"></select></label>
+      <div class="grid3" style="margin-top:10px">
+        <label class="f"><span>Discarder pays (× value)</span><input type="number" step="any" id="pDis"></label>
+        <label class="f"><span>Each other player on a discard (× value)</span><input type="number" step="any" id="pOth"></label>
+        <label class="f"><span>Each player on self-draw (× value)</span><input type="number" step="any" id="pSelf"></label>
+      </div>
+    </div>
+
+    <div id="tableTools" class="hidden" style="margin-top:10px">
+      <div class="grid3" style="align-items:end">
+        <label class="f"><span>Refill from</span><select id="tFrom"></select></label>
+        <label class="f"><span>Base unit (<span class="amtUnit"></span>)</span><input type="number" step="any" id="tBase" value="1"></label>
+        <button class="btn" id="btnRefill">Refill table</button>
+      </div>
+      <p class="muted" style="margin:8px 0 0">A blank row uses the row above it. Refill uses the share settings from the Formula tab.</p>
+    </div>
+
+    <label class="f" style="margin-top:10px;max-width:260px"><span>Dealer pays / receives (×)</span><input type="number" step="any" id="pDealer"></label>
+
+    <h3>Payout table <span style="text-transform:none;letter-spacing:0;font-weight:400">· amounts in <span class="amtUnit"></span></span></h3>
+    <div class="scroll"><table class="pay" id="payTable"></table></div>
+    <div class="btnrow" style="margin-top:10px" id="customiseRow"><button class="btn" id="btnCustomise">Edit these amounts in a custom table</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Patterns & special hands</h2>
+    <p class="muted" style="margin-top:0">Toggle a pattern off to ignore it. Turning off a special hand such as Seven pairs makes it an invalid win. "Limit" scores the hand at your limit. Rows you've changed are highlighted.</p>
+    <div id="patterns"></div>
+  </div>
+</section>
+
+<!-- ======================= ENGINE CHECK ======================= -->
+<section data-view="tests" class="hidden">
+  <div class="card">
+    <h2>Engine check <button class="btn sm" id="btnRunTests">Run again</button></h2>
+    <div id="testSummary"></div>
+    <div id="testList" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>Styles</h2>
+    <ul class="styles" id="roadmap" style="padding-left:18px;margin:0"></ul>
+  </div>
+</section>
+</main>
+
+<script>/*ENGINE*/</script>
+<script>/*TESTS*/</script>
+<script>/*TILEART*/</script>
+<script>/*SFX*/</script>
+<script>/*GAME*/</script>
+<script>/*BOTS*/</script>
+<script>/*APP*/</script>
+<script>/*PLAY*/</script>
+<script>/* Offline support when hosted (GitHub Pages); skipped inside Claude artifacts. */
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic/.test(location.hostname)) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}</script>
+</body>
+</html>
