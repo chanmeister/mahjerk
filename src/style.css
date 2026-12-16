@@ -311,3 +311,16 @@ body[data-tab=play] nav.tabs{margin-top:7px}
 .modal.bk .bkout { height: 70px; margin-top: 8px; opacity: .8; }
 .modal.bk .bkin { height: 160px; }
 .modal.bk .bkparts { display: grid; gap: 6px; margin: 8px 0; }
+
+/* Discards view (tap a river or the centre box) */
+.spr.river,.cbox{cursor:zoom-in}
+.pover.rivz .pcard{max-width:520px}
+.rivz .rz{margin:10px 0 12px}
+.rivz .rzh{display:flex;align-items:baseline;gap:8px;font-weight:600;margin-bottom:5px}
+.rivz .rzh .wd{font-family:'Kaiti TC','BiauKai','Noto Serif TC',serif;font-size:1.15em}
+.rivz .rzh .wd.dl{color:#d6453a}
+.rivz .rzh .muted{font-weight:400;font-size:12.5px;margin-left:auto}
+.rivz .rzt{display:flex;flex-wrap:wrap;gap:3px}
+.rivz .rzt .tile{width:30px;height:41px;padding:1px 1px 4px}
+.rivz .rzt .tile.last{outline:2.5px solid #f5c542;outline-offset:1px;border-radius:5px}
+.rivz .sm{font-size:12.5px}

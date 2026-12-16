@@ -192,7 +192,7 @@ The Play tab: you (seat 0) vs 3 bots on an animated table. It talks to the game 
 
 ### Known gaps
 - With "all win", when several players win on one discard, only the first winner gets the tile on the table. The result screen is correct.
-- Rivers are small on a 390 px phone (about 16 px wide), because the wall ring takes space. Past about 18 discards, rows run over the wall.
+- Rivers on a 390 px phone are about 18–23 px wide; the table's width is the limit. Tap a river or the centre box for the big Discards view.
 - No undo, and no layout made specially for phones held sideways. (Sound was added later: see sfx.js.)
 - Saves depend on `game.js` and `bots.js` staying deterministic. If their logic changes, old saves are cleared.
 - The concealed-kong and robbing-the-kong animations were checked by the model test, not by eye.
@@ -206,8 +206,22 @@ The Play tab: you (seat 0) vs 3 bots on an animated table. It talks to the game 
 - Build order is now engine, tests, tile art, sfx, game, bots, app, play (`/*SFX*/` placeholder).
 - Tested in Chromium: a full hand fires every expected sound, no console errors, mute works.
 
+## Part 4 (17 Dec): backup and phone layout
+### Backup / transfer: backup.js
+- Separate module, global `MJBackup`, built last (`/*BACKUP*/` placeholder after PLAY). Core: `collect()`, `parse(text)`, `write(data, parts)`; UI: `open()`.
+- File format: `{ app:'mahjerk', v:1, exported, data:{ rules, saved, settings, match, bench } }` (`settings`/`match` come from `mj.play`). `parse` also accepts a bare house-rules export.
+- Opened from **House rules → Backup / transfer…** and **Play → Options → Backup / transfer…**. Export: Download file or Copy text. Import: Choose file or Paste text, then tick parts. Saved rule sets merge (same names replaced); the rest replace. A confirmation lists what will be replaced, then the page reloads.
+- `window.__mjFrozen` (set just before the reload) stops `app.js` `Store.set` and play.js `saveStore` re-saving old state.
+- Tested in Chromium: rules + saved sets and a match in progress (with moves) move to a fresh profile and resume with no replay error; bad input shows a toast.
+### Phone layout (play.js computeGeo)
+- Rivers are planned for `cap = max(18, longest river rounded up to 3)`. When a river outgrows `G.cap`, `placements()` recomputes the geometry and the rivers tighten (e.g. a 4th row), so they never run over the wall.
+- Wider layout search (row lengths 5–12 top/bottom, 5–14 sides). Narrow tables (<420 px ring) use a thinner wall (depth ×1.46, smaller lift).
+- **Discards view:** tapping a river tile (`.spr.river`) or the centre box opens a big list of each player's discards in order, latest outlined (`showRivers()`).
+- Checked at 390×844 and 1280×760: 0 river/wall overlaps, including a hand with 21+ discards.
+- Still open: portrait phones leave a band of empty space above your hand, because the wall ring is limited by width. Using it would need gaps in the side walls or a different layout.
+
 ## Next steps (suggested)
-0. **Export / Import saves** (as in Landlord): the hosted app and the artifact keep separate storage (`mj.rules`, `mj.saved`, `mj.play`, `mj.bench`), so house rules made in one don't appear in the other.
-1. **Play a few hands on a phone** and tune the layout and speed (the discard rivers are small at 390px and run over the wall after about 18 discards).
+0. Vincent must switch on GitHub Pages (Settings → Pages → Deploy from a branch, `main`, `/ (root)`); the proxy blocks Claude from doing it.
+1. **Play a few hands on a phone** and tune speed, plus the empty band in portrait (see Part 4).
 2. Optional: a "1 chip = $X" display, a dealer-streak multiplier, kong payments / 包 responsibility, instant win on all eight flowers, and bigger rivers on phones (for example a thinner wall).
 3. Later styles: Singapore/Malaysia (animal tiles, tai), Riichi (han/fu scorer, dora, riichi, furiten), 3-person (2–8 characters removed, 3-player payouts).

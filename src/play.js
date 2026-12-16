@@ -284,6 +284,7 @@
   ];
   const at = (o, s, a, b) => [o[0] + a * FR[s].ax[0] + b * FR[s].ay[0], o[1] + a * FR[s].ax[1] + b * FR[s].ay[1]];
 
+  const riverMax = () => (S.M ? Math.max(0, ...S.M.seats.map(st => st.river.length)) : 0);
   function computeGeo() {
     const W = el.table.clientWidth, H = el.table.clientHeight;
     if (!W || !H) return null;
@@ -302,21 +303,26 @@
     else { Hr = Hc; Wr = Math.min(Wc - 2 * (chipW + 10), Hc * 1.6); }
     Wr = Math.max(Wr, 200); Hr = Math.max(Hr, 200);
     const cx = (cx0 + cx1) / 2, cy = (cy0 + cy1) / 2;
+    // Narrow (phone) tables use a slightly thinner wall so the rivers get the room.
+    const narrow = Math.min(Wr, Hr) < 420, dk = narrow ? 1.46 : 1.62, dp = narrow ? 2 : 4;
     let wt = Math.min(Wr, Hr) / 20, d = 0;
-    for (let i = 0; i < 4; i++) { d = wt * 1.62 + 4; wt = Math.min((Wr - d) / 18, (Hr - d) / 18) * 0.95; }
-    const lift = wt * 0.26;
+    for (let i = 0; i < 4; i++) { d = wt * dk + dp; wt = Math.min((Wr - d) / 18, (Hr - d) / 18) * 0.95; }
+    const lift = wt * (narrow ? 0.18 : 0.26);
     const spH = (Wr - d) / 18, spV = (Hr - d) / 18;
     const iW = Wr - 2 * d - 8, iH = Hr - 2 * d - 8;
+    // Plan the rivers for at least 18 discards each; when a river outgrows the plan,
+    // placements() calls computeGeo() again and the rivers tighten (never over the wall).
+    const cap = Math.max(18, Math.ceil(riverMax() / 3) * 3);
     let best = null;
-    for (let Lt = 6; Lt <= 9; Lt++) for (let Ls = 6; Ls <= 10; Ls++) {
-      const Rt = Math.ceil(18 / Lt), Rs = Math.ceil(18 / Ls);
+    for (let Lt = 5; Lt <= 12; Lt++) for (let Ls = 5; Ls <= 14; Ls++) {
+      const Rt = Math.ceil(cap / Lt), Rs = Math.ceil(cap / Ls);
       const rw = Math.min(iW / (Lt + 2 * Rs * 1.36), iH / (Ls + 2 * Rt * 1.36));
       if (!best || rw > best.rw + 0.4) best = { Lt, Ls, rw };
     }
     const rw = Math.min(best.rw, mt * 1.05), rh = rw * 1.36;
     return {
       W, H, pad, tw, th, mt, mh, bm, bmh, bw, bt, cx0, cx1, cy0, cy1, cx, cy, Wr, Hr, wt, d, lift, spH, spV, chipW, chipH,
-      Lt: best.Lt, Ls: best.Ls, rw, rh, boxW: best.Lt * rw, boxH: best.Ls * rw,
+      cap, Lt: best.Lt, Ls: best.Ls, rw, rh, boxW: best.Lt * rw, boxH: best.Ls * rw,
       O: [[W / 2, H - pad], [W - pad, cy], [W / 2, pad], [pad, cy]],
       L: [W - 2 * pad, Hc + 2 * g, W - 2 * pad, Hc + 2 * g]
     };
@@ -334,8 +340,9 @@
   }
 
   function placements() {
-    const G = S.geo, M = S.M, out = {};
+    let G = S.geo; const M = S.M, out = {};
     if (!G || !M) return out;
+    if (riverMax() > G.cap) { G = S.geo = computeGeo(); renderStatic(); }
     for (const q of M.wall) out[q] = wallPlace(q);
     // rivers, growing outward from the centre box
     for (let s = 0; s < 4; s++) {
@@ -344,7 +351,7 @@
         const line = Math.floor(i / L), col = i % L;
         const [x, y] = at([G.cx, G.cy], s, -L * G.rw / 2 + (col + 0.5) * G.rw, edge + 2 + (line + 0.5) * G.rh);
         out[q] = { x, y, w: G.rw * 0.95, h: G.rw * 1.27, r: FR[s].r, face: 'up', z: 20 + line,
-          cls: (q === M.lastDiscard ? 'last' : '') + (q === M.claimable ? ' claimable' : '') };
+          cls: 'river' + (q === M.lastDiscard ? ' last' : '') + (q === M.claimable ? ' claimable' : '') };
       });
     }
     for (let s = 0; s < 4; s++) placeSeat(s, out);
@@ -965,7 +972,24 @@
       return onAction(k);
     }
     const s = e.target.closest('.spr.mine');
-    if (s) tapTile(+s.dataset.seq);
+    if (s) return tapTile(+s.dataset.seq);
+    if (e.target.closest('.cbox') || e.target.closest('.spr.river')) showRivers();
+  }
+
+  /* Big view of every discard, for small screens: tap a river or the centre box. */
+  function showRivers() {
+    const M = S.M; if (!M || !M.info || M.dealing) return;
+    const order = [0, 1, 2, 3];
+    const rows = order.map(p => {
+      const st = M.seats[p], w = M.info.seatWinds[p];
+      const tiles = st.river.map(q => App().tileHTML(codeOf(q), q === M.lastDiscard ? 'last' : '')).join('');
+      return `<div class="rz"><div class="rzh"><b class="wd${M.info.dealer === p ? ' dl' : ''}">${ZH[w]}</b> ${esc(name(p))}
+        <span class="muted">${st.river.length} discard${st.river.length === 1 ? '' : 's'}</span></div>
+        <div class="rzt">${tiles || '<span class="muted">None yet</span>'}</div></div>`;
+    }).join('');
+    overlay(`<h2 class="ph">打出 <span>Discards</span></h2>${rows}
+      <p class="muted sm">In order of play. The latest discard is outlined. Claimed tiles are shown with the player's melds.</p>
+      <div class="btnrow end"><button class="pbtn go" data-k="close">Back to the table</button></div>`, 'rivz');
   }
   function init() {
     el = { root: $('#play'), bar: $('#pbar'), table: $('#ptable'), act: $('#pact') };
