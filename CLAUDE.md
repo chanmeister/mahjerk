@@ -193,7 +193,7 @@ The Play tab: you (seat 0) vs 3 bots on an animated table. It talks to the game 
 ### Known gaps
 - With "all win", when several players win on one discard, only the first winner gets the tile on the table. The result screen is correct.
 - Rivers are small on a 390 px phone (about 16 px wide), because the wall ring takes space. Past about 18 discards, rows run over the wall.
-- No sound, no undo, and no layout made specially for phones held sideways.
+- No undo, and no layout made specially for phones held sideways. (Sound was added later: see sfx.js.)
 - Saves depend on `game.js` and `bots.js` staying deterministic. If their logic changes, old saves are cleared.
 - The concealed-kong and robbing-the-kong animations were checked by the model test, not by eye.
 
@@ -207,7 +207,7 @@ The Play tab: you (seat 0) vs 3 bots on an animated table. It talks to the game 
 - Tested in Chromium: a full hand fires every expected sound, no console errors, mute works.
 
 ## Next steps (suggested)
-- **Export / Import saves** (as in Landlord): the hosted app and the artifact keep separate storage (`mj.rules`, `mj.saved`, `mj.play`, `mj.bench`), so house rules made in one don't appear in the other.
+0. **Export / Import saves** (as in Landlord): the hosted app and the artifact keep separate storage (`mj.rules`, `mj.saved`, `mj.play`, `mj.bench`), so house rules made in one don't appear in the other.
 1. **Play a few hands on a phone** and tune the layout and speed (the discard rivers are small at 390px and run over the wall after about 18 discards).
-2. Optional: a "1 chip = $X" display, a dealer-streak multiplier, sound effects, kong payments / 包 responsibility, instant win on all eight flowers, and bigger rivers on phones (for example a thinner wall).
+2. Optional: a "1 chip = $X" display, a dealer-streak multiplier, kong payments / 包 responsibility, instant win on all eight flowers, and bigger rivers on phones (for example a thinner wall).
 3. Later styles: Singapore/Malaysia (animal tiles, tai), Riichi (han/fu scorer, dora, riichi, furiten), 3-person (2–8 characters removed, 3-player payouts).
