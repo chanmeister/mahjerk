@@ -302,3 +302,12 @@ body[data-tab=play] nav.tabs{margin-top:7px}
 .ptable.rolling .cbox .cmid{opacity:0}
 .cbox .cmid{transition:opacity .2s}
 :root:has(body[data-tab=play][data-ptheme=dark]){background:#0d1512}
+
+/* Backup / transfer dialog (backup.js) */
+.modal.bk .box { max-width: 520px; }
+.modal.bk h4 { margin: 14px 0 6px; }
+.modal.bk .sm { font-size: 12.5px; margin: 0 0 8px; }
+.modal.bk textarea { width: 100%; box-sizing: border-box; font: 11px/1.35 ui-monospace, Menlo, Consolas, monospace; }
+.modal.bk .bkout { height: 70px; margin-top: 8px; opacity: .8; }
+.modal.bk .bkin { height: 160px; }
+.modal.bk .bkparts { display: grid; gap: 6px; margin: 8px 0; }

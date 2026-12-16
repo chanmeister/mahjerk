@@ -48,7 +48,7 @@
     length: 'east', hands: 8, multipleWin: 'headBump', dealerStaysOnDraw: true, speed: 'normal', theme: 'auto', sound: true, volume: 70
   });
   function loadStore() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function saveStore() { try { localStorage.setItem(KEY, JSON.stringify({ settings: S.settings, match: S.desc })); } catch (e) { /* storage unavailable */ } }
+  function saveStore() { if (window.__mjFrozen) return; try { localStorage.setItem(KEY, JSON.stringify({ settings: S.settings, match: S.desc })); } catch (e) { /* storage unavailable */ } }
   function normSettings(s) {
     const d = DEFAULTS(); s = Object.assign(d, s || {});
     s.bots = [0, 1, 2].map(i => Object.assign({}, d.bots[i], (s.bots || [])[i] || {}));
@@ -865,7 +865,7 @@
         <label class="f">Volume<input type="range" min="0" max="100" step="5" data-o="volume" value="${esc(st.volume)}"></label></div>
       <div class="f fld"><span>Table colours</span>${seg('theme', st.theme, [['auto', 'Match device'], ['light', 'Light'], ['dark', 'Dark']])}</div>
       <p class="muted">Names, speed, sound and colours change straight away. Players, match length and win options start with the next new match. Scoring uses your House rules tab.</p>
-      <div class="btnrow"><button class="btn danger sm" data-a="reset" type="button">Reset options</button><span style="flex:1"></span>
+      <div class="btnrow"><button class="btn danger sm" data-a="reset" type="button">Reset options</button><button class="btn sm" data-a="backup" type="button">Backup / transfer…</button><span style="flex:1"></span>
         ${inProgress() ? `<button class="btn danger sm" data-a="quit" type="button">Quit match</button>` : ''}
         <button class="btn sm" data-a="newmatch" type="button">${S.match ? 'New match' : 'Start match'}</button></div>
       <div class="btnrow" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="cancel" type="button">Cancel</button><button class="btn primary" data-a="save" type="button">Save</button></div>`;
@@ -900,6 +900,7 @@
       if (t.dataset.seg) { read(); st[t.dataset.seg] = t.dataset.seg === 'sound' ? t.dataset.v === 'on' : t.dataset.v; draw(); return; }
       const a = t.dataset.a;
       if (a === 'cancel') return close();
+      if (a === 'backup') { close(); window.MJBackup && window.MJBackup.open(); return; }
       if (a === 'save') { read(); applySettings(); close(); App().toast('Options saved'); return; }
       if (a === 'reset') {
         if (await App().confirmBox('Reset options?', 'Bot names, styles, match length and the other table options go back to their defaults. Your current match and house rules are not changed.', 'Reset')) {

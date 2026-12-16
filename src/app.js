@@ -48,7 +48,7 @@
   /* ------------------------- Storage ------------------------- */
   const Store = {
     get(k, d) { try { const v = localStorage.getItem('mj.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('mj.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+    set(k, v) { if (window.__mjFrozen) return; try { localStorage.setItem('mj.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
   };
 
   /* -------------------------- State -------------------------- */
@@ -524,6 +524,7 @@
         } catch (err) { toast('That doesn\'t look like a rules export.'); }
         break;
       }
+      case 'btnBackup': window.MJBackup && window.MJBackup.open(); break;
       case 'btnReset':
         if (await confirmBox('Reset to default rules?', 'All your changes to scoring, payouts and patterns will go back to the ' + style().name + ' defaults. Saved rule sets are kept.', 'Reset')) {
           state.rules = Rules.defaults(state.rules.styleId); persist(); renderAll(); toast('Rules reset');

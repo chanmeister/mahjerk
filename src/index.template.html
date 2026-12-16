@@ -96,6 +96,7 @@
       <button class="btn primary" id="btnSaveAs">Save rule set</button>
       <button class="btn" id="btnExport">Export</button>
       <button class="btn" id="btnImport">Import</button>
+      <button class="btn" id="btnBackup">Backup / transfer…</button>
       <button class="btn danger" id="btnReset">Reset to defaults</button>
     </div>
     <p class="muted" style="margin-bottom:0">Changes apply straight away and are kept on this device. "Save rule set" keeps a named copy you can switch back to.</p>
@@ -181,6 +182,7 @@
 <script>/*BOTS*/</script>
 <script>/*APP*/</script>
 <script>/*PLAY*/</script>
+<script>/*BACKUP*/</script>
 <script>/* Offline support when hosted (GitHub Pages); skipped inside Claude artifacts. */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic/.test(location.hostname)) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
