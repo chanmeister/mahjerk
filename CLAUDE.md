@@ -94,7 +94,7 @@ The layers are swappable independently:
 ### Tile art (added 13 Dec)
 - **Characters:** Chinese numeral 一 二 三 四 伍 六 七 八 九 over a red 萬, in a Traditional Chinese font stack (BiauKai, Kaiti TC, DFKai-SB, Noto Serif TC, PMingLiU, Microsoft JhengHei…) with `lang="zh-Hant"`, so 萬 never renders as a Japanese/simplified glyph.
 - **Dots:** standard layouts and colours; 1 dot is the large decorated medallion, 7 is the slanted green three over four red, 9 is blue/red/green rows.
-- **Bamboo:** jointed sticks; 1 bamboo is the bird, 7 has the red top stick, 8 has straight outer sticks with only the inner pair leaning (peak on top, V below), 9 has a red middle column.
+- **Bamboo:** jointed sticks; 1 bamboo is the bird, 7 has the red top stick, 8 is all green: straight outer sticks, and steep inner sticks that reach the outer ones at mid-height (peak on top, V below, a diamond together; matches Vincent's reference), 9 has a red middle column.
 - **Flowers:** small art per tile (一 plum, 二 orchid, 三 chrysanthemum, 四 bamboo; 1 cherry blossom, 2 lotus, 3 autumn flower, 4 snowy plum), with the number small in the top-left corner (red for 一二三四, blue for 1234).
 - **Centring:** `.tile` has bottom padding equal to the 3px edge, so art is centred on the flat face, not the whole block.
 - The game table should reuse `MJTileArt.svg()`; it still needs a tile **back** design (for the wall and bots' hands) and face-down/sideways variants.

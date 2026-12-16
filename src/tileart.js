@@ -82,9 +82,10 @@
     6: [[14, 22, 30, C.blue], [30, 22, 30, C.blue], [46, 22, 30, C.blue], [14, 58, 30, C.green], [30, 58, 30, C.green], [46, 58, 30, C.green]],
     7: [[30, 13, 21, C.red], [14, 40, 21, C.green], [30, 40, 21, C.green], [46, 40, 21, C.green],
         [14, 66, 21, C.blue], [30, 66, 21, C.blue], [46, 66, 21, C.blue]],
-    // Outer sticks stand straight; only the inner pair leans (a peak on top, a V below).
-    8: [[10, 22, 30, C.green], [22.5, 22, 30, C.green, 13], [37.5, 22, 30, C.green, -13], [50, 22, 30, C.green],
-        [10, 58, 30, C.blue], [22.5, 58, 30, C.blue, -13], [37.5, 58, 30, C.blue, 13], [50, 58, 30, C.blue]],
+    // Outer sticks stand straight; the inner pairs lean steeply and meet in the
+    // middle (a peak on top, a V below), so together they make a diamond.
+    8: [[10, 22, 30, C.green], [22.5, 23, 33, C.green, 27], [37.5, 23, 33, C.green, -27], [50, 22, 30, C.green],
+        [10, 58, 30, C.green], [22.5, 57, 33, C.green, -27], [37.5, 57, 33, C.green, 27], [50, 58, 30, C.green]],
     9: [14, 40, 66].flatMap(y => [[14, y, 21, C.green], [30, y, 21, C.red], [46, y, 21, C.blue]])
   };
   const bamboo = (n) => n === 1 ? bird() : BAMBOO[n].map(s => stick(...s)).join('');
