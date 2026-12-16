@@ -1,0 +1,2 @@
+# mahjerk
+My mahjong games
