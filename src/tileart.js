@@ -85,7 +85,7 @@
     // Outer sticks stand straight; the inner pairs lean steeply and meet in the
     // middle (a peak on top, a V below), so together they make a diamond.
     8: [[10, 22, 30, C.green], [22.5, 23, 33, C.green, 27], [37.5, 23, 33, C.green, -27], [50, 22, 30, C.green],
-        [10, 58, 30, C.green], [22.5, 57, 33, C.green, -27], [37.5, 57, 33, C.green, 27], [50, 58, 30, C.green]],
+        [10, 58, 30, C.blue], [22.5, 57, 33, C.blue, -27], [37.5, 57, 33, C.blue, 27], [50, 58, 30, C.blue]],
     9: [14, 40, 66].flatMap(y => [[14, y, 21, C.green], [30, y, 21, C.red], [46, y, 21, C.blue]])
   };
   const bamboo = (n) => n === 1 ? bird() : BAMBOO[n].map(s => stick(...s)).join('');
